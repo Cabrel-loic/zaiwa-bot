@@ -1,0 +1,63 @@
+{% load static %}
+<!-- Navigation Bar -->
+<nav class="navbar">
+    <div class="navbar-container">
+        <!-- Logo Brand -->
+        <a class="navbar-brand" href="{% url 'chat:chat_list' %}">
+            <img src="{% static 'img/logo_zaiwa_bot.png' %}" alt="Zaiwa" class="h-22 w-auto mt-2">
+        </a>
+
+        <!-- Mobile Menu Toggle Button -->
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle navigation" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <!-- Navigation Menu -->
+        <div class="navbar-menu" id="navbar-menu">
+            <ul class="flex w-full flex-col md:ml-auto md:flex-row md:gap-0">
+                {% if user.is_authenticated %}
+                    <li class="navbar-item">
+                        <a class="navbar-link" href="{% url 'chat:chat_list' %}">
+                            <i data-lucide="folder-open"></i>
+                            <span>My chats</span>
+                        </a>
+                    </li>
+                    <li class="navbar-item">
+                        <a href="{% url 'chat:chat_create' %}" class="btn-primary inline-flex items-center gap-2 whitespace-nowrap">
+                            <i data-lucide="plus-circle"></i>
+                            <span>New Chat</span>
+                        </a>
+                    </li>
+
+                    <li class="navbar-item">
+                        <a class="navbar-link" href="{% url 'chat:analytics' %}">
+                            <i data-lucide="trending-up"></i>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li class="navbar-item">
+                        <a class="navbar-link" href="{% url 'accounts:logout' %}">
+                            <i data-lucide="log-out"></i>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="navbar-item">
+                        <a class="navbar-link" href="{% url 'accounts:login' %}">
+                            <i data-lucide="log-in"></i>
+                            <span>Login</span>
+                        </a>
+                    </li>
+                    <li class="navbar-item">
+                        <a class="navbar-link" href="{% url 'accounts:signup' %}">
+                            <i data-lucide="user-plus"></i>
+                            <span>Signup</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

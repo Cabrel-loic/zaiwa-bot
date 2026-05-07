@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block extra_head %}
+<style>
+    :root {
+        --delete-bg: #f4f7fb;
+        --delete-panel: #ffffff;
+        --delete-text: #1f2533;
+        --delete-muted: #6b7485;
+        --delete-border: #e6eaf2;
+        --delete-danger: #d64545;
+        --delete-danger-soft: #fdecec;
+    }
+
+    body {
+        background: var(--delete-bg);
+    }
+
+    .delete-page {
+        min-height: calc(100vh - 120px);
+        display: flex;
+        align-items: center;
+        padding: 2rem 0;
+    }
+
+    .delete-shell {
+        max-width: 620px;
+        margin: 0 auto;
+    }
+
+    .delete-card {
+        background: var(--delete-panel);
+        border: 1px solid var(--delete-border);
+        border-radius: 18px;
+        box-shadow: 0 14px 32px rgba(22, 34, 66, 0.08);
+        padding: 1.6rem;
+    }
+
+    .delete-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        background: var(--delete-danger-soft);
+        color: var(--delete-danger);
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-bottom: 0.85rem;
+    }
+
+    .delete-title {
+        color: var(--delete-text);
+        font-weight: 700;
+        margin-bottom: 0.45rem;
+    }
+
+    .delete-copy {
+        color: var(--delete-muted);
+        margin-bottom: 1rem;
+    }
+
+    .chat-highlight {
+        border: 1px solid var(--delete-border);
+        border-radius: 12px;
+        background: #fafcff;
+        padding: 0.85rem 0.95rem;
+        margin-bottom: 1rem;
+    }
+
+    .chat-highlight-label {
+        font-size: 0.78rem;
+        color: var(--delete-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin-bottom: 0.2rem;
+    }
+
+    .chat-highlight-name {
+        color: var(--delete-text);
+        font-size: 1.04rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .warning-box {
+        border: 1px dashed #efb2b2;
+        background: #fff5f5;
+        border-radius: 12px;
+        padding: 0.8rem 0.9rem;
+        color: #9d2f2f;
+        font-size: 0.88rem;
+        margin-bottom: 1.2rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container delete-page">
+    <div class="delete-shell w-100">
+        <div class="delete-card">
+            <div class="delete-kicker">
+                <i data-lucide="alert-triangle"></i>
+                Destructive action
+            </div>
+            <h1 class="delete-title h3">Delete chat</h1>
+            <p class="delete-copy">
+                You are about to permanently delete this chat and all associated messages.
+            </p>
+
+            <div class="chat-highlight">
+                <div class="chat-highlight-label">Chat to delete</div>
+                <p class="chat-highlight-name">{{ object.name }}</p>
+            </div>
+
+            <div class="warning-box">
+                <i data-lucide="info"></i>
+                This action cannot be undone.
+            </div>
+
+            <form method="post" class="d-flex gap-2 flex-wrap">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">
+                    <i data-lucide="trash-2"></i>
+                    Delete permanently
+                </button>
+                <a href="{% url 'chat:chat_list' %}" class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

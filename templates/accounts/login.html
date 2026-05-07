@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block extra_head %}{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-shell">
+        <!-- Header Card -->
+        <div class="auth-hero">
+            <div class="chatlist-kicker">
+                <i data-lucide="lock"></i>
+                Secure access
+            </div>
+            <h1 class="chatlist-title">Welcome back</h1>
+            <p class="chatlist-subtitle">Sign in to continue chatting and tracking your analytics.</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="auth-panel">
+            <form method="post" novalidate class="space-y-5">
+                {% csrf_token %}
+
+                <!-- Username Field -->
+                <div>
+                    <label for="{{ form.username.id_for_label }}" class="control-label">
+                        {{ form.username.label }}
+                    </label>
+                    {{ form.username }}
+                </div>
+
+                <!-- Password Field -->
+                <div>
+                    <label for="{{ form.password.id_for_label }}" class="control-label">
+                        {{ form.password.label }}
+                    </label>
+                    {{ form.password }}
+                </div>
+
+                <!-- Action Button -->
+                <div class="pt-2">
+                    <button type="submit" class="btn-chat-primary w-full">
+                        <i data-lucide="log-in"></i>
+                        Login
+                    </button>
+                </div>
+            </form>
+
+            <p class="text-center text-gray-500 mt-4 mb-0 text-sm">
+                No account yet?
+                <a href="{% url 'accounts:signup' %}" class="text-primary font-medium hover:underline">Create one</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const formEl = document.querySelector('form[method="post"]');
+        if (formEl) {
+            formEl.addEventListener('submit', function () {
+                if (window.appToast) {
+                    window.appToast.loading('Signing you in...');
+                }
+            });
+        }
+    });
+</script>
+{% if form.errors %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const emitted = new Set();
+        [
+            {% for error in form.non_field_errors %}
+            "{{ error|escapejs }}",
+            {% endfor %}
+            {% for field in form %}
+                {% for error in field.errors %}
+                "{{ field.label|default:field.name|escapejs }}: {{ error|escapejs }}",
+                {% endfor %}
+            {% endfor %}
+        ].forEach(function (message) {
+            if (!message || emitted.has(message) || !window.appToast) {
+                return;
+            }
+            emitted.add(message);
+            window.appToast.error(message);
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

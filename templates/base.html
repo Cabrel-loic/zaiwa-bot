@@ -1,0 +1,122 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}DeepSeek Chat{% endblock %}</title>
+
+    <!-- Tailwind CSS Output -->
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
+
+    <!-- Lucide Icons -->
+    <script src="{% static 'js/lucide.js' %}" defer></script>
+    <script>
+        window.renderLucideIcons = function () {
+            if (!window.lucide || typeof window.lucide.createIcons !== 'function') {
+                return;
+            }
+            window.lucide.createIcons();
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            window.renderLucideIcons();
+        });
+    </script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-white text-neutral-900">
+    <div id="app-toast-root"></div>
+    <script src="{% static 'js/toast-runtime.js' %}"></script>
+
+    <!-- Navbar -->
+    {% include 'includes/navbar.html' %}
+
+    <!-- Main Content -->
+    <main class="mx-auto max-w-7xl px-4 py-6 md:px-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if messages %}
+    <div id="django-toast-data" class="hidden" aria-hidden="true">
+        {% for message in messages %}
+        <span data-level="{{ message.tags|escape }}" data-text="{{ message|escape }}"></span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Mobile Navigation Toggle Script -->
+    <script>
+        function flushServerToasts() {
+            if (!window.appToast) {
+                return;
+            }
+
+            const toastContainer = document.getElementById('django-toast-data');
+            if (!toastContainer) {
+                return;
+            }
+
+            toastContainer.querySelectorAll('span[data-text]').forEach(function (node) {
+                const msg = {
+                    level: node.dataset.level || '',
+                    text: node.dataset.text || '',
+                };
+                const level = (msg.level || '').toLowerCase();
+                if (level.includes('success')) {
+                    window.appToast.success(msg.text);
+                } else if (level.includes('error') || level.includes('danger')) {
+                    window.appToast.error(msg.text);
+                } else if (level.includes('warning')) {
+                    window.appToast.info(msg.text);
+                } else {
+                    window.appToast.info(msg.text);
+                }
+            });
+
+            toastContainer.remove();
+        }
+
+        function waitForToastRuntime(retries) {
+            if (window.appToast) {
+                flushServerToasts();
+                return;
+            }
+            if (retries <= 0) {
+                return;
+            }
+            window.setTimeout(function () {
+                waitForToastRuntime(retries - 1);
+            }, 50);
+        }
+
+        const navbarToggle = document.getElementById('navbar-toggle');
+        const navbarMenu = document.getElementById('navbar-menu');
+
+        if (navbarToggle && navbarMenu) {
+            navbarToggle.addEventListener('click', function() {
+                navbarMenu.classList.toggle('active');
+                this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') === 'false' ? 'true' : 'false');
+            });
+
+            // Close menu when a link is clicked
+            const navbarLinks = navbarMenu.querySelectorAll('.navbar-link');
+            navbarLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    navbarMenu.classList.remove('active');
+                    navbarToggle.setAttribute('aria-expanded', 'false');
+                });
+            });
+        }
+
+        waitForToastRuntime(40);
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+

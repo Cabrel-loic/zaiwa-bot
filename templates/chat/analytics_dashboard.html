@@ -1,0 +1,565 @@
+{% extends "base.html" %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    :root {
+        --analytics-bg: #f4f7fb;
+        --analytics-panel: #ffffff;
+        --analytics-accent: #3158d4;
+        --analytics-accent-soft: #e8eeff;
+        --analytics-success: #169b62;
+        --analytics-success-soft: #e9f8f1;
+        --analytics-warning: #b7791f;
+        --analytics-warning-soft: #fff5df;
+        --analytics-danger: #d64545;
+        --analytics-danger-soft: #fdecec;
+        --analytics-text: #1f2533;
+        --analytics-muted: #6b7485;
+        --analytics-border: #e6eaf2;
+    }
+
+    body {
+        background: var(--analytics-bg);
+    }
+
+    .analytics-page {
+        padding: 1.5rem 0 2rem;
+    }
+
+    .analytics-hero,
+    .analytics-panel,
+    .metric-card {
+        background: var(--analytics-panel);
+        border: 1px solid var(--analytics-border);
+        border-radius: 18px;
+        box-shadow: 0 14px 32px rgba(22, 34, 66, 0.06);
+    }
+
+    .analytics-hero {
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .analytics-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.4rem 0.8rem;
+        border-radius: 999px;
+        background: var(--analytics-accent-soft);
+        color: #2444ad;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 0.85rem;
+    }
+
+    .analytics-title {
+        font-size: clamp(1.8rem, 2vw, 2.35rem);
+        color: var(--analytics-text);
+        margin-bottom: 0.4rem;
+    }
+
+    .analytics-subtitle {
+        color: var(--analytics-muted);
+        max-width: 680px;
+        margin-bottom: 0;
+    }
+
+    .range-switch {
+        display: inline-flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .range-switch .btn {
+        border-radius: 999px;
+        padding-inline: 1rem;
+    }
+
+    .metric-card {
+        height: 100%;
+        padding: 1.2rem;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 38px rgba(22, 34, 66, 0.09);
+    }
+
+    .metric-badge {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.95rem;
+        font-size: 1rem;
+    }
+
+    .metric-badge.primary { background: var(--analytics-accent-soft); color: var(--analytics-accent); }
+    .metric-badge.success { background: var(--analytics-success-soft); color: var(--analytics-success); }
+    .metric-badge.warning { background: var(--analytics-warning-soft); color: var(--analytics-warning); }
+    .metric-badge.danger { background: var(--analytics-danger-soft); color: var(--analytics-danger); }
+
+    .metric-value {
+        color: var(--analytics-text);
+        font-size: 1.9rem;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 0.2rem;
+    }
+
+    .metric-label {
+        color: var(--analytics-muted);
+        font-size: 0.92rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .metric-note {
+        color: var(--analytics-muted);
+        font-size: 0.82rem;
+    }
+
+    .analytics-panel {
+        padding: 1.2rem;
+        height: 100%;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+    }
+
+    .panel-title {
+        margin: 0;
+        color: var(--analytics-text);
+        font-size: 1.05rem;
+    }
+
+    .panel-subtitle {
+        color: var(--analytics-muted);
+        font-size: 0.88rem;
+        margin: 0.25rem 0 0;
+    }
+
+    .panel-chip {
+        background: #f7f9fd;
+        border: 1px solid var(--analytics-border);
+        color: var(--analytics-muted);
+        border-radius: 999px;
+        padding: 0.35rem 0.75rem;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 320px;
+    }
+
+    .insight-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+    }
+
+    .insight-item {
+        padding: 0.9rem 1rem;
+        border-radius: 14px;
+        border: 1px solid var(--analytics-border);
+        background: #fafcff;
+    }
+
+    .insight-label {
+        font-size: 0.82rem;
+        color: var(--analytics-muted);
+        margin-bottom: 0.3rem;
+    }
+
+    .insight-value {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--analytics-text);
+    }
+
+    .analytics-table thead th {
+        color: var(--analytics-muted);
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        border-bottom-width: 1px;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+    }
+
+    .status-pill.success {
+        background: var(--analytics-success-soft);
+        color: var(--analytics-success);
+    }
+
+    .status-pill.error {
+        background: var(--analytics-danger-soft);
+        color: var(--analytics-danger);
+    }
+
+    .status-pill.pending {
+        background: var(--analytics-warning-soft);
+        color: var(--analytics-warning);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid analytics-page">
+    <section class="analytics-hero">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+                <div class="analytics-kicker">
+                    <i data-lucide="activity"></i>
+                    Response telemetry
+                </div>
+                <h1 class="analytics-title">Analytics Dashboard</h1>
+                <p class="analytics-subtitle">
+                    Track message volume, response latency, and delivery reliability from message-level telemetry designed
+                    to support future optimization work.
+                </p>
+            </div>
+            <div class="range-switch">
+                <a href="?days=7" class="btn {% if selected_days == 7 %}btn-primary{% else %}btn-outline-primary{% endif %}">7 days</a>
+                <a href="?days=30" class="btn {% if selected_days == 30 %}btn-primary{% else %}btn-outline-primary{% endif %}">30 days</a>
+                <a href="?days=90" class="btn {% if selected_days == 90 %}btn-primary{% else %}btn-outline-primary{% endif %}">90 days</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-badge primary"><i data-lucide="message-circle"></i></div>
+                <div class="metric-value">{{ user_analytics.total_messages }}</div>
+                <div class="metric-label">Messages in window</div>
+                <div class="metric-note">Prompt traffic captured from persisted chat events.</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-badge success"><i data-lucide="gauge"></i></div>
+                <div class="metric-value">{{ user_analytics.average_response_time|floatformat:2 }}s</div>
+                <div class="metric-label">Average response time</div>
+                <div class="metric-note">Measured from prompt receipt to final streamed response completion.</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-badge warning"><i data-lucide="calendar"></i></div>
+                <div class="metric-value">{{ user_analytics.active_days }}</div>
+                <div class="metric-label">Active days</div>
+                <div class="metric-note">Days with at least one message recorded.</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-badge danger"><i data-lucide="bar-chart"></i></div>
+                <div class="metric-value">{{ user_analytics.messages_per_day|floatformat:1 }}</div>
+                <div class="metric-label">Messages per active day</div>
+                <div class="metric-note">Useful baseline before throughput and model tuning.</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-3 mb-4">
+        <div class="col-xl-8">
+            <div class="analytics-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Personal trend lines</h2>
+                        <p class="panel-subtitle">Daily message volume and response-time movement for the selected period.</p>
+                    </div>
+                    <span class="panel-chip">{{ selected_days }}-day window</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="userTrendsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4">
+            <div class="analytics-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Key insights</h2>
+                        <p class="panel-subtitle">Fast summary points for current performance.</p>
+                    </div>
+                </div>
+                <div class="insight-list">
+                    <div class="insight-item">
+                        <div class="insight-label">Peak day</div>
+                        <div class="insight-value">
+                            {% if user_analytics.peak_day %}
+                                {{ user_analytics.peak_day.date }} · {{ user_analytics.peak_day.message_count }} messages
+                            {% else %}
+                                No activity yet
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-label">Average latency</div>
+                        <div class="insight-value">{{ user_analytics.average_response_time|floatformat:2 }} seconds</div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-label">Current density</div>
+                        <div class="insight-value">{{ user_analytics.messages_per_day|floatformat:1 }} messages per active day</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if request.user.is_staff %}
+    <section class="row g-3 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-badge primary"><i data-lucide="globe"></i></div>
+                <div class="metric-value">{{ system_analytics.total_messages }}</div>
+                <div class="metric-label">System messages</div>
+                <div class="metric-note">All messages recorded in the selected window.</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-badge success"><i data-lucide="users"></i></div>
+                <div class="metric-value">{{ system_analytics.total_users }}</div>
+                <div class="metric-label">Active users</div>
+                <div class="metric-note">Distinct users who generated traffic.</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-badge warning"><i data-lucide="layers"></i></div>
+                <div class="metric-value">{{ system_analytics.total_chats }}</div>
+                <div class="metric-label">Active chats</div>
+                <div class="metric-note">Distinct conversations with measurable activity.</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="metric-card">
+                <div class="metric-badge danger"><i data-lucide="clock"></i></div>
+                <div class="metric-value">{{ system_analytics.slowest_response|floatformat:2 }}s</div>
+                <div class="metric-label">Slowest response</div>
+                <div class="metric-note">Upper-bound latency observed in the selected period.</div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="analytics-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">System trend lines</h2>
+                        <p class="panel-subtitle">Volume and latency movement across the whole product.</p>
+                    </div>
+                    <span class="panel-chip">Staff visibility</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="systemTrendsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="analytics-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Top users</h2>
+                        <p class="panel-subtitle">Highest activity accounts during the active window.</p>
+                    </div>
+                </div>
+                <div class="insight-list">
+                    {% for user_data in top_users %}
+                    <div class="insight-item">
+                        <div class="insight-label">{{ user_data.user__username }}</div>
+                        <div class="insight-value">
+                            {{ user_data.total_messages }} messages · {{ user_data.avg_response_time|floatformat:2 }}s avg
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="insight-item">
+                        <div class="insight-value">No staff-wide traffic yet.</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="row g-3">
+        <div class="col-lg-7">
+            <div class="analytics-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Daily breakdown</h2>
+                        <p class="panel-subtitle">Message count, latency, and error volume by day.</p>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table analytics-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Messages</th>
+                                <th>Avg Response</th>
+                                <th>Errors</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in user_analytics.daily_stats %}
+                            <tr>
+                                <td>{{ stat.date }}</td>
+                                <td>{{ stat.message_count }}</td>
+                                <td>{{ stat.avg_response_time|floatformat:2 }}s</td>
+                                <td>{{ stat.error_count }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-muted">No analytics data yet for this range.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="analytics-panel">
+                <div class="panel-header">
+                    <div>
+                        <h2 class="panel-title">Recent message telemetry</h2>
+                        <p class="panel-subtitle">Operational view of the latest prompts in your workspace.</p>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table analytics-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Chat</th>
+                                <th>Time</th>
+                                <th>Latency</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recent_messages %}
+                            <tr>
+                                <td>{{ item.chat.name }}</td>
+                                <td>{{ item.timestamp|date:"M d, H:i" }}</td>
+                                <td>
+                                    {% if item.response_time_seconds %}
+                                        {{ item.response_time_seconds|floatformat:2 }}s
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="status-pill {{ item.response_status }}">
+                                        {{ item.get_response_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-muted">No recent messages recorded yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function renderTrendChart(canvasId, trendData, titlePrefix) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas || !trendData.length) {
+            return;
+        }
+
+        new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: trendData.map(item => item.date),
+                datasets: [
+                    {
+                        label: `${titlePrefix} messages`,
+                        data: trendData.map(item => item.message_count ?? item.total_messages),
+                        borderColor: '#3158d4',
+                        backgroundColor: 'rgba(49, 88, 212, 0.14)',
+                        tension: 0.35,
+                        yAxisID: 'y',
+                        fill: true
+                    },
+                    {
+                        label: `${titlePrefix} avg response (s)`,
+                        data: trendData.map(item => item.avg_response_time ?? item.average_response_time),
+                        borderColor: '#169b62',
+                        backgroundColor: 'rgba(22, 155, 98, 0.14)',
+                        tension: 0.35,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Messages'
+                        }
+                    },
+                    y1: {
+                        beginAtZero: true,
+                        position: 'right',
+                        grid: {
+                            drawOnChartArea: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Seconds'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const userTrendData = {{ user_daily_trends_json|safe }};
+        renderTrendChart('userTrendsChart', userTrendData, 'User');
+
+        {% if request.user.is_staff %}
+        const systemTrendData = {{ system_daily_trends_json|safe }};
+        renderTrendChart('systemTrendsChart', systemTrendData, 'System');
+        {% endif %}
+    });
+</script>
+{% endblock %}
