@@ -24,3 +24,5 @@ logs/
 # node modules
 node_modules/
 
+# sqlites
+db.sqlite3
