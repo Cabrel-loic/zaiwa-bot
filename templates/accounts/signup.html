@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block extra_head %}{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-shell">
+        <!-- Header Card -->
+        <div class="auth-hero">
+            <div class="chatlist-kicker">
+                <i data-lucide="shield-check"></i>
+                New workspace account
+            </div>
+            <h1 class="chatlist-title">Create your account</h1>
+            <p class="chatlist-subtitle">Sign up to launch chats, run analysis, and track response telemetry.</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="auth-panel">
+            <form method="post" novalidate class="space-y-5">
+                {% csrf_token %}
+
+                <!-- Two Column Layout -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Username Field -->
+                    <div>
+                        <label for="{{ form.username.id_for_label }}" class="control-label">
+                            {{ form.username.label }}
+                        </label>
+                        {{ form.username }}
+                    </div>
+
+                    <!-- Email Field -->
+                    <div>
+                        <label for="{{ form.email.id_for_label }}" class="control-label">
+                            {{ form.email.label }}
+                        </label>
+                        {{ form.email }}
+                    </div>
+
+                    <!-- Password1 Field -->
+                    <div>
+                        <label for="{{ form.password1.id_for_label }}" class="control-label">
+                            {{ form.password1.label }}
+                        </label>
+                        {{ form.password1 }}
+                        {% if form.password1.help_text %}
+                            <p class="hint-text">{{ form.password1.help_text|safe }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Password2 Field -->
+                    <div>
+                        <label for="{{ form.password2.id_for_label }}" class="control-label">
+                            {{ form.password2.label }}
+                        </label>
+                        {{ form.password2 }}
+                        {% if form.password2.help_text %}
+                            <p class="hint-text">{{ form.password2.help_text|safe }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="pt-2">
+                    <button type="submit" class="btn-chat-primary w-full">
+                        <i data-lucide="user-plus"></i>
+                        Create account
+                    </button>
+                </div>
+            </form>
+
+            <p class="text-center text-gray-500 mt-4 mb-0 text-sm">
+                Already have an account?
+                <a href="{% url 'accounts:login' %}" class="text-primary font-medium hover:underline">Login</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const formEl = document.querySelector('form[method="post"]');
+        if (formEl) {
+            formEl.addEventListener('submit', function () {
+                if (window.appToast) {
+                    window.appToast.loading('Creating your account...');
+                }
+            });
+        }
+    });
+</script>
+{% if form.errors %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const emitted = new Set();
+        [
+            {% for error in form.non_field_errors %}
+            "{{ error|escapejs }}",
+            {% endfor %}
+            {% for field in form %}
+                {% for error in field.errors %}
+                "{{ field.label|default:field.name|escapejs }}: {{ error|escapejs }}",
+                {% endfor %}
+            {% endfor %}
+        ].forEach(function (message) {
+            if (!message || emitted.has(message) || !window.appToast) {
+                return;
+            }
+            emitted.add(message);
+            window.appToast.error(message);
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

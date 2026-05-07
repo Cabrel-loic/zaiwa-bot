@@ -1,0 +1,20 @@
+[project]
+name = "deepseek-chat"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "channels>=4.3.2",
+    "daphne>=4.2.1",
+    "django>=6.0.4",
+    "django-htmx>=1.27.0",
+    "markdown2>=2.5.5",
+    "ollama>=0.6.1",
+    "pillow>=12.2.0",
+    "pip-chill>=1.0.5",
+    "pyopenssl>=26.0.0",
+    "python-decouple>=3.8",
+    "service-identity>=24.2.0",
+    "zope-interface>=8.3",
+]

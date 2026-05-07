@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block extra_head %}{% endblock %}
+
+{% block content %}
+<div class="chatlist-page">
+    <div class="max-w-3xl mx-auto">
+        <!-- Header Card -->
+        <div class="chatlist-hero">
+            <div class="chatlist-kicker">
+                <i data-lucide="ruler"></i>
+                Chat workspace setup
+            </div>
+            <h1 class="chatlist-title">
+                {% if form.instance.pk %}Edit chat{% else %}Create chat{% endif %}
+            </h1>
+            <p class="chatlist-subtitle">
+                {% if form.instance.pk %}
+                    Update your chat title and details for better organization.
+                {% else %}
+                    Start a new conversation space and define what it will be used for.
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="chatlist-panel">
+            <form method="post" novalidate class="space-y-6">
+                {% csrf_token %}
+
+                <!-- Name Field -->
+                <div>
+                    <label for="{{ form.name.id_for_label }}" class="control-label">
+                        {{ form.name.label|default:"Name" }}
+                    </label>
+                    {{ form.name }}
+                    <p class="hint-text">Use a short and meaningful name so chats are easy to scan.</p>
+                </div>
+
+                <!-- Description Field -->
+                <div>
+                    <label for="{{ form.description.id_for_label }}" class="control-label">
+                        {{ form.description.label|default:"Description" }}
+                    </label>
+                    {{ form.description }}
+                    <p class="hint-text">Optional: add context, goals, or notes for this chat.</p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <button type="submit" class="btn-chat-primary">
+                        <i data-lucide="save"></i>
+                        {% if form.instance.pk %}Save changes{% else %}Create chat{% endif %}
+                    </button>
+                    <a href="{% url 'chat:chat_list' %}" class="btn-chat-outline">
+                        <i data-lucide="x"></i>
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const formEl = document.querySelector('form[method="post"]');
+        if (formEl) {
+            formEl.addEventListener('submit', function () {
+                if (window.appToast) {
+                    window.appToast.loading('{% if form.instance.pk %}Saving chat changes...{% else %}Creating chat...{% endif %}');
+                }
+            });
+        }
+    });
+</script>
+{% if form.errors %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const emitted = new Set();
+        [
+            {% for error in form.non_field_errors %}
+            "{{ error|escapejs }}",
+            {% endfor %}
+            {% for field in form %}
+                {% for error in field.errors %}
+                "{{ field.label|default:field.name|escapejs }}: {{ error|escapejs }}",
+                {% endfor %}
+            {% endfor %}
+        ].forEach(function (message) {
+            if (!message || emitted.has(message) || !window.appToast) {
+                return;
+            }
+            emitted.add(message);
+            window.appToast.error(message);
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}
