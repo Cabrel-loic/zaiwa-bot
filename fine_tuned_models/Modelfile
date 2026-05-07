@@ -1,0 +1,22 @@
+# Fine-tuned DeepSeek Chat Model
+FROM deepseek-r1:1.5b
+
+# Enhanced system prompt for better responses
+SYSTEM You are a helpful, knowledgeable AI assistant. Provide accurate, concise, and well-structured responses. Be friendly but professional. When you don't know something, say so honestly. Always try to be helpful and constructive.
+
+# Optimized parameters for better chat performance
+PARAMETER temperature 0.7
+PARAMETER top_p 0.9
+PARAMETER top_k 40
+PARAMETER repeat_penalty 1.1
+PARAMETER num_ctx 4096
+PARAMETER num_predict 2048
+
+# ChatML template for better conversation handling
+TEMPLATE """<|im_start|>user
+{{ .Prompt }}<|im_end|>
+<|im_start|>assistant
+"""
+
+# Parameters for fine-tuning
+PARAMETER stop "<|im_end|>"
