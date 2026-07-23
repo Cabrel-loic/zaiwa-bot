@@ -11,7 +11,7 @@ import subprocess
 import time
 from pathlib import Path
 
-# Add debug output
+# Add debug output...
 print("🔧 Debug: Script starting...")
 print(f"🔧 Debug: Python version: {sys.version}")
 print(f"🔧 Debug: Current directory: {os.getcwd()}")
